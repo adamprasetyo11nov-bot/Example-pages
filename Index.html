@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pesan Penting!</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #080000;
+  color: white;
+  text-align: center;
+}
+
+#start, #screen, #finish {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+#screen, #finish {
+  display: none;
+}
+
+#screen {
+  background: #100000;
+  animation: flash 1s infinite;
+}
+
+@keyframes flash {
+  50% { background: #380000; }
+}
+
+.warning {
+  color: red;
+  font-size: 34px;
+  font-weight: 900;
+  text-shadow: 0 0 15px red;
+}
+
+#timer {
+  color: red;
+  font-size: 75px;
+  font-weight: bold;
+  margin: 25px;
+}
+
+.bar {
+  width: 90%;
+  height: 20px;
+  background: #400000;
+  border: 1px solid red;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 20px;
+}
+
+#progress {
+  width: 0%;
+  height: 100%;
+  background: red;
+}
+
+button {
+  padding: 17px 28px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 17px;
+  cursor: pointer;
+  margin: 10px;
+}
+
+.red {
+  background: red;
+  color: white;
+}
+
+.green {
+  background: #00e676;
+  color: black;
+}
+
+#finish {
+  background: #00e676;
+  color: black;
+}
+</style>
+</head>
+
+<body>
+
+<div id="start">
+  <div style="font-size:80px">📩</div>
+  <h1>Pesan Penting!</h1>
+  <p>Pesan keamanan khusus untuk perangkat ini.</p>
+  <br>
+  <button class="red" onclick="startPrank()">
+    BUKA PESAN
+  </button>
+</div>
+
+<div id="screen">
+  <div style="font-size:90px">🚨☠️🚨</div>
+
+  <h1 class="warning">
+    PHONE LOCKED!
+  </h1>
+
+  <p style="margin-top:15px">
+    Hp Anda Kena Hack!
+  </p>
+
+  <div id="timer">03:00</div>
+
+  <div class="bar">
+    <div id="progress"></div>
+  </div>
+
+  <p id="status">Memeriksa perangkat... 0%</p>
+
+  <h3 style="color:red;margin-top:30px">
+    SYSTEM ALERT
+  </h3>
+
+  <p style="margin-top:10px">
+    Hayo panik!Silahkan Hubungi Nomor Saya!!083116883190.
+  </p>
+</div>
+
+<div id="finish">
+  <div style="font-size:100px">😈😈😈</div>
+  <h1>Klo Hp Anda Kena ransomware dari saya lagi,cepat hubungi saya.Ini cuma nakut nakutin karena klo anda kena lagi hp anda kena hack dari saya😈!</h1>
+  <h2>HP KAMU AMAN</h2>
+  <p style="margin:20px">
+    ⚠PERINGATAN KE 2⚠
+  </p>
+  <button class="green" onclick="location.reload()">
+    083116883190
+  </button>
+</div>
+
+<script>
+let audio;
+let alarm;
+let countdown;
+
+function beep() {
+  if (!audio) return;
+
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.frequency.value = 700;
+  gain.gain.value = 0.08;
+
+  osc.start();
+  osc.stop(audio.currentTime + 0.25);
+}
+
+async function startPrank() {
+  document.getElementById("start").style.display = "none";
+  document.getElementById("screen").style.display = "flex";
+
+  try {
+    await document.documentElement.requestFullscreen();
+  } catch(e) {}
+
+  try {
+    audio = new AudioContext();
+    await audio.resume();
+  } catch(e) {}
+
+  if (navigator.vibrate) {
+    navigator.vibrate([100, 100, 100]);
+  }
+
+  let seconds = 180;
+  let percent = 0;
+
+  alarm = setInterval(beep, 1200);
+
+  countdown = setInterval(() => {
+    seconds--;
+
+    let min = String(Math.floor(seconds / 60)).padStart(2, "0");
+    let sec = String(seconds % 60).padStart(2, "0");
+
+    document.getElementById("timer").textContent =
+      min + ":" + sec;
+
+    percent = Math.min(100, percent + 100 / 180);
+
+    document.getElementById("progress").style.width =
+      percent + "%";
+
+    document.getElementById("status").textContent =
+      "Memeriksa perangkat... " +
+      Math.floor(percent) + "%";
+
+    if (seconds <= 0) {
+      clearInterval(countdown);
+      clearInterval(alarm);
+
+      if (navigator.vibrate) navigator.vibrate(0);
+      if (audio) audio.close();
+
+      document.getElementById("screen").style.display = "none";
+      document.getElementById("finish").style.display = "flex";
+
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+  }, 1000);
+}
+</script>
+
+</body>
+</html>
